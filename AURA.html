@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura: Mindful Navigation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --accent: #a855f7; /* High-Tier Purple */
+            --text-main: #f8fafc;
+            --text-sub: #a1a1aa;
+            --font-main: 'Montserrat', sans-serif;
+            --font-logo: 'Cinzel', serif;
+        }
+
+        body {
+            margin: 0; padding: 0; overflow: hidden; /* Standard for Fullscreen SPA apps */
+            background-color: #000; color: var(--text-main); font-family: var(--font-main);
+            width: 100vw; height: 100vh;
+        }
+
+        /* --- THE NEW GOD-LEVEL MOTION BACKGROUND (Ethereal Void) --- */
+        body::before {
+            content: ""; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: 
+                radial-gradient(circle at 75% 15%, rgba(60, 0, 100, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 10% 85%, rgba(0, 50, 80, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 50%, rgba(30, 0, 50, 0.2) 0%, transparent 60%);
+            animation: moveVoid 25s infinite ease-in-out;
+            z-index: -100; /* Stays behind EVERYTHING */
+        }
+        @keyframes moveVoid {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.8; }
+            25% { transform: translate(5%, 10%) rotate(2deg); opacity: 1; }
+            50% { transform: translate(-10%, 5%) rotate(-3deg); opacity: 0.8; }
+            75% { transform: translate(8%, -8%) rotate(1deg); opacity: 0.9; }
+        }
+
+        /* View Controller - Smooth Dissolve transitions */
+        .view {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 1s ease-in-out;
+            box-sizing: border-box; padding: 20px;
+        }
+        .view.active { opacity: 1; pointer-events: auto; }
+
+        /* --- VIEWS STYLING --- */
+        /* View 1: Cinematic Splash */
+        #splashTitle {
+            font-family: var(--font-logo); font-size: 6rem; letter-spacing: 25px; font-weight: 300;
+            margin-left: 25px; text-shadow: 0 0 50px rgba(168, 85, 247, 0.8);
+            animation: pulseText 2.5s infinite;
+        }
+        .splash-sub { color: var(--accent); letter-spacing: 8px; font-size: 1rem; text-transform: uppercase; margin-top: -20px;}
+        @keyframes pulseText { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+
+        /* General Panel Styling (Glassmorphism effect) */
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px;
+            padding: 40px; text-align: center; max-width: 650px; width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); position: relative; transition: all 0.3s;
+        }
+        
+        /* Buttons */
+        .main-btn {
+            background: rgba(255, 255, 255, 0.02); color: var(--text-main); 
+            border: 1px solid rgba(168, 85, 247, 0.3); padding: 18px; border-radius: 12px;
+            margin: 8px 0; cursor: pointer; transition: all 0.3s ease; 
+            font-size: 1rem; width: 100%; font-family: inherit; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .main-btn:hover { background: rgba(168, 85, 247, 0.3); border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        
+        .action-btn {
+            background: var(--accent); color: white; padding: 15px; width: 100%; border: none; 
+            border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; text-transform: uppercase; 
+            letter-spacing: 2px; margin-top: 15px; transition: 0.3s;
+        }
+        .action-btn:hover { box-shadow: 0 0 25px rgba(168, 85, 247, 0.8); background: #a855f7; }
+
+        /* Custom Mood Input and Evil Checkbox */
+        .custom-input-box { display: none; margin-top: 15px; animation: slideDown 0.4s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .review-input { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: white; box-sizing: border-box; font-family: inherit; margin-bottom: 10px; font-size: 1rem;}
+        .evil-terms { margin-top: 15px; font-size: 0.7rem; color: var(--text-sub); text-align: left; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; }
+
+        /* Result View Typography */
+        .dest-title { font-family: var(--font-logo); font-size: 2.2rem; color: var(--accent); margin-top: 0; margin-bottom: 10px; text-shadow: 0 0 15px rgba(168, 85, 247, 0.3);}
+        .inst-text { font-size: 1.1rem; line-height: 1.6; color: var(--text-sub); margin-bottom: 15px;}
+        .highlight-box { border-left: 4px solid var(--accent); padding-left: 15px; margin: 15px 0; font-style: italic; text-align: left; font-size: 0.95rem; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 0 8px 8px 0;}
+
+        /* Embedded Media Grids for final screen */
+        .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        iframe { border-radius: 12px; border: none; box-shadow: 0 10px 20px rgba(0,0,0,0.4); width: 100%; height: 152px;}
+
+        /* Therapy Breathing Screen */
+        .breathing-circle {
+            width: 180px; height: 180px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.7) 0%, transparent 70%);
+            animation: breathe 4s infinite ease-in-out; margin-bottom: 30px;
+            box-shadow: 0 0 50px rgba(168, 85, 247, 0.4);
+        }
+        @keyframes breathe { 0% { transform: scale(0.6); opacity: 0.2; } 50% { transform: scale(1.6); opacity: 1; } 100% { transform: scale(0.6); opacity: 0.2; } }
+
+        /* Progress Stats & Avatar for final profile view */
+        .stat-line { margin-bottom: 15px; text-align: left;}
+        .stat-title { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;}
+        .stat-joke { font-size: 0.75rem; color: var(--text-sub); font-style: italic; margin-bottom: 4px;}
+        .bar-bg { width: 100%; background: rgba(255,255,255,0.05); border-radius: 10px; height: 8px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent); transition: width 1s ease-in-out;}
+
+        /* Premium Upgrade Button shakedown */
+        .pro-btn {
+            background: linear-gradient(90deg, #d4af37, #ffdf00); color: black; padding: 12px; width: 100%;
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; 
+            letter-spacing: 2px; margin-top: 15px; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        #cheerUpText { font-size: 1.5rem; line-height: 1.8; text-align: center; }
+        .neon-text { color: #00ffcc; text-shadow: 0 0 20px #00ffcc; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <div id="view-splash" class="view active">
+        <h1 id="splashTitle">AURA</h1>
+        <div class="splash-sub">Mindful Navigation</div>
+    </div>
+
+    <div id="view-intake" class="view">
+        <div class="glass-panel">
+            <h2 style="font-weight: 300; margin-bottom: 25px; letter-spacing: 1px; font-size: 1.5rem;">Identify your emotional blockade.</h2>
+            <button class="main-btn" onclick="startTherapy('cinematic')">I feel like a misunderstood movie villain</button>
+            <button class="main-btn" onclick="startTherapy('gym')">Pre-workout kicked in, but I'm completely broke</button>
+            <button class="main-btn" onclick="startTherapy('yoga')">I require aggressive inner peace</button>
+            
+            <button class="main-btn" onclick="showCustomInput()" style="border-style: dashed; opacity: 0.8; background: rgba(0,0,0,0.2);">My emotions are too complex for these buttons</button>
+            
+            <div id="customMoodBox" class="custom-input-box">
+                <input type="text" id="customInputString" class="review-input" placeholder="Describe your highly unique trauma...">
+                <button class="action-btn" onclick="startTherapy('custom')" style="margin-top: 0;">Analyze Me</button>
+            </div>
+
+            <div class="evil-terms">
+                <input type="checkbox" checked disabled style="accent-color: var(--accent);">
+                <span>I agree to let Aura sell my emotional trauma to third-party advertisers to fund my whey protein budget.</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-processing" class="view">
+        <div class="breathing-circle"></div>
+        <div id="therapyText" style="font-size: 1.3rem; font-weight: 300; font-style: italic; transition: opacity 0.5s; letter-spacing: 1px;">Generating emotional avatar...</div>
+    </div>
+
+    <div id="view-destination" class="view">
+        <div class="glass-panel" style="max-width: 700px;">
+            <h2 class="dest-title" id="cardTitle">Loading...</h2>
+            <div class="inst-text" id="cardInstructions">Loading instructions...</div>
+            <div class="highlight-box" id="cardOutfit">Loading outfit...</div>
+            
+            <div class="media-grid">
+                <div id="mapContainer"></div>
+                <div id="spotifyContainer"></div>
+            </div>
+            
+            <button class="action-btn" onclick="switchView('view-stats')">View Full Profile ➔</button>
+        </div>
+    </div>
+
+    <div id="view-stats" class="view">
+        <div class="glass-panel">
+            <div style="font-family: var(--font-logo); font-size: 2rem; color: var(--accent); margin-bottom: 25px;">Final Biometric Profile</div>
+            
+            <div class="stat-line">
+                <div class="stat-title"><span>Inner Peace</span><span>-42%</span></div>
+                <div class="stat-joke">Warning: Traffic anger overriding zen.</div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 5%; background-color: #ef4444;"></div></div>
+            </div>
+            <div class="stat-line">
+                <div class="stat-title"><span>Lean Muscle Mass</span><span>Depleting</span></div>
+                <div class="stat-joke">Financial stress is burning your biceps. Please consume whey.</div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 20%; background-color: #f59e0b;"></div></div>
+            </div>
+            <div class="stat-line">
+                <div class="stat-title"><span>Main Character Delusion</span><span>100%</span></div>
+                <div class="stat-joke"> delusional aura level confirmed at Majestic Interchange.</div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
+            </div>
+
+            <button class="pro-btn" onclick="pitchJudges()">👑 Upgrade to Aura Pro</button>
+
+            <div style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <button class="action-btn" onclick="switchView('view-cheerup')" style="background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); text-transform: none; letter-spacing: normal;">End Session</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-cheerup" class="view">
+        <div class="glass-panel" style="border-color: #00ffcc; box-shadow: 0 0 50px rgba(0, 255, 204, 0.2);">
+            <div id="cheerUpText">
+                <span style="color: #ef4444; font-weight: bold; letter-spacing: 3px;">SYSTEM OVERRIDE INITIATED...</span><br><br>
+                Just kidding.<br><br>
+                Take a deep breath. You are doing great. <br>
+                Your curls look fine, your gains are safe, and your code actually works.<br><br>
+                <span class="neon-text">Now go out there and win this hackathon!</span> 🏆
+            </div>
+            <button class="main-btn" onclick="location.reload()" style="margin-top: 25px;">Restart App</button>
+        </div>
+    </div>
+
+    <script>
+        const journeys = {
+            cinematic: {
+                msgs: ["Validating dramatic flair...", "Assigning main character status..."],
+                title: "Dark Alleyway behind Acharya",
+                inst: "Walk slowly. If it rains, look up at the sky and scream 'WHY?!' If it doesn't rain, pour a water bottle on your own head. Stare into the distance until asked to leave.",
+                outfit: "Trench coat. Messy push-back hair. Do not order any coffee.",
+                mapHtml: '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.8650047910996!2d77.4816656750777!3d13.04426218727743!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3d7ddfaecdb3%3A0x7d6f5195325bd727!2sAcharya%20Institutes!5e0!3m2!1sen!2sin!4v1711382400000!5m2!1sen!2sin" width="100%" height="152" allowfullscreen="" loading="lazy"></iframe>',
+                spotifyHtml: '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXdgnLr18vPvu?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+            },
+            gym: {
+                msgs: ["Securing lean muscle mass...", "Calculating budget whey metrics..."],
+                title: "Generic Parking Lot",
+                inst: "Arrive at the destination. Do walking lunges across the entire lot. If a car honks at you, aggressively flex and hold eye contact.",
+                outfit: "Stringer tank top. Carry an empty protein shaker to assert dominance.",
+                mapHtml: '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.5866164284766!2d77.62060157507567!3d12.917634387392652!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14f1076b6d85%3A0xeb67c9c0b561c92a!2sCentral%20Silk%20Board!5e0!3m2!1sen!2sin!4v1711382400000!5m2!1sen!2sin" width="100%" height="152" allowfullscreen="" loading="lazy"></iframe>',
+                spotifyHtml: '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DFMVYQ1G52Gts?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+            },
+            yoga: {
+                msgs: ["Aligning chakras aggressively...", "Ignoring traffic violations..."],
+                title: "Silk Board Junction median",
+                inst: "Unroll your yoga mat on the median. Execute a perfect downward dog while staring directly into the eyes of a frustrated BMTC bus driver.",
+                outfit: "Full athletic wear. Running shoes for quick escape.",
+                mapHtml: '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.5866164284766!2d77.62060157507567!3d12.917634387392652!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14f1076b6d85%3A0xeb67c9c0b561c92a!2sCentral%20Silk%20Board!5e0!3m2!1sen!2sin!4v1711382400000!5m2!1sen!2sin" width="100%" height="152" allowfullscreen="" loading="lazy"></iframe>',
+                spotifyHtml: '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWZqd5JICZI0u?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+            },
+            custom: {
+                msgs: ["Analyzing complex feelings...", "Error: Feelings too unique...", "Reverting to default safe space..."],
+                title: "Your Own Bed",
+                inst: "Your custom feelings are entirely too complex for our advanced algorithm. Please go back to sleep and try again tomorrow.",
+                outfit: "Attire: Pajamas. A blanket pulled securely over your head.",
+                mapHtml: '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.8650047910996!2d77.4816656750777!3d13.04426218727743!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3d7ddfaecdb3%3A0x7d6f5195325bd727!2sAcharya%20Institutes!5e0!3m2!1sen!2sin!4v1711382400000!5m2!1sen!2sin" width="100%" height="152" allowfullscreen="" loading="lazy"></iframe>',
+                spotifyHtml: '<iframe style="border-radius:12px" src="http://googleusercontent.com/spotify.com/13" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+            }
+        };
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        // Show splash screen, hold for 3 seconds, then intake
+        setTimeout(() => { switchView('view-intake'); }, 3000);
+
+        function showCustomInput() { document.getElementById('customMoodBox').style.display = 'block'; }
+
+        function startTherapy(mood) {
+            if (mood === 'custom' && document.getElementById('customInputString').value.trim() === '') {
+                alert("Please type your complex feelings first."); return;
+            }
+            const data = journeys[mood];
+            switchView('view-processing');
+            const therapyText = document.getElementById('therapyText');
+            let step = 0;
+            therapyText.innerText = data.msgs[0];
+            const therapyInterval = setInterval(() => {
+                step++;
+                if(step < data.msgs.length) {
+                    therapyText.style.opacity = 0;
+                    setTimeout(() => { therapyText.innerText = data.msgs[step]; therapyText.style.opacity = 1; }, 500);
+                } else {
+                    clearInterval(therapyInterval);
+                    document.getElementById('cardTitle').innerText = data.title;
+                    document.getElementById('cardInstructions').innerText = data.inst;
+                    document.getElementById('cardOutfit').innerText = "👕 Outfit: " + data.outfit;
+                    document.getElementById('mapContainer').innerHTML = data.mapHtml;
+                    document.getElementById('spotifyContainer').innerHTML = data.spotifyHtml;
+                    switchView('view-destination');
+                }
+            }, 2500); 
+        }
+
+        function pitchJudges() {
+            alert("AURA PRO UPGRADE REQUIRED.\n\nAura Pro costs exactly ₹10,000.\n\nPlease ask the Hackathon Judges to hand over the prize pool to unlock true inner peace.");
+        }
+    </script>
+</body>
+</html>
